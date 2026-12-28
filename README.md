@@ -1,12 +1,12 @@
-# ContinuityBoard Studio — v0.1.0 開発版
+# ContinuityBoard Studio — v1.0.0 正式配布版
 
-[開発版ZIPをダウンロード](ContinuityBoardStudio-v0.1.0-dev.zip) · [SHA-256照合](ContinuityBoardStudio-v0.1.0-dev.zip.sha256)
+[正式ZIPを入手](ContinuityBoardStudio-v1.0.0.zip) · [SHA-256](ContinuityBoardStudio-v1.0.0.zip.sha256)
 
 [English](README.en.md) · [MIT](LICENSE)
 
 **物語の「時系列」と「提示順」を分け、場面変更の影響を説明する創作作業台。** 漫画・小説・ゲーム台本など単一路線の創作で、回想や後から場面を追加すると、人物が時間的に移動できなかったり、小物の持ち主や状態に矛盾が生まれたりします。作者が宣言した架空場所、参加者、架空の最小移動間隔、小物の開始条件と終了変化を使い、場面時系列に沿って明示的な矛盾と後続の因果を検証します。物語を生成したり文章から意味を推定したりする機能ではありません。
 
-**開発版・実ブラウザ受入ゲート未達。** Nodeの計算と仮想DOM、独立Python再構築、HTTPの厳格な応答、500場面の独立状態oracleを実測済み。dot cloudには実行可能なChromiumがなく実ブラウザ未実行（exit 77）。公式無料標準GitHub Actionsで実ブラウザ受入を行うworkflowと脚本を同梱しています。現段階を正式完成版とは扱いません。実ブラウザIndexedDB、画面目視、物理スマホ、他ブラウザ、スクリーンリーダー手動確認は未達です。
+**正式配布版 v1.0.0。実ブラウザ受入ゲート合格。** 開発ZIPの同一実装・同一試験コードで [公式無料標準GitHub Actions](https://github.com/Masanori-Spec/continuity-board-studio/actions/runs/52295723996)（commit e4c4cb217ccc71b1cf86e82876bc362764c939c8、job 161729915338）を実行・成功確認しました。正式版は版情報・文書・証跡・配布ZIP選択workflowのみ変更し、実装・試験・検証ツールはバイト同一。正式ZIP名での公開後CIは再実行が必要（未実行）。スクリーンショット目視、物理端末、他ブラウザ、スクリーンリーダー手動検証は未実施です。
 
 ## 起動
 
@@ -39,12 +39,12 @@ http://127.0.0.1:8766/ を開きます。file:// 直開きではなくローカ�
 - ローカルIndexedDBの一回のreadwrite transactionで現在と直前snapshotを保存。読み込み時のhashから競合検出、別タブを自動上書きせず未保存バックアップと再読込。復元/置換は確認。SHAは署名や真正性・暗号化ではありません。
 - 日英7画面、構造入力、SVG時系列・双順序、因果説明、キーボード操作とラベル、局所スクロール。外部フォント・素材なし。ユーザー入力をHTMLとして解釈しない厳格CSP。
 
-## この開発ZIPの検証
+## 合格済み検証実績（開発ZIPと同一の実装・試験）
 
 - Node22 tests PASS（半開境界、非隣接重複、方向未宣言、開始状態不一致、不明伝播、同時書込、stale、基準復元、snapshot SHA/競合、7画面×2言語×空/保留/レビュー済の仮想DOMラベル、SVG等）。
 - 独立Python：26合成packet（diagnostic16、reviewed10）・133場面記録を再構築し、全ファイルとmanifest一致。reportを書き換えmanifest SHAも整合するよう更新しても独立再構築が拒否。
 - 500場面（モデル上限）の合成性能・独立偶奇状態oracle（Node、実ブラウザではない）：500件開始/終了状態、由来、interval一致、レビュー済500、保留0、最終side_a。1回の実測 analysis125ms、review+analysis120ms、packet compile125ms、803,599B。実機/入力により変動。
-- HTTP13 exact bytes + CSP/Referrer/DNS/Content-Type PASS。実ブラウザ未達、脚本には10項目の受入ゲート（世界編集・参照削除拒否、時系列/提示順、因果、独立packet、stale、実隔離context/previous、競合、7画面×2言語×4幅56ケース、14アクセシブル名称、500場面、外部送信/ページエラーなし）。実ブラウザ結果はまだありません。詳細は[受入ゲート (ZIP: ContinuityBoardStudio/docs/CI-BROWSER-GATE.md)。
+- HTTP13 exact bytes + CSP/Referrer/DNS/Content-Type PASS。実Chromium 151.0.7922.34（検証済開発ZIP）で10チェック合格。世界編集・参照削除拒否、時系列/提示順、因果、実診断/レビューpacketと独立Python再構築、stale、実隔離context/previous/競合、7画面×2言語×4幅56ケース、14アクセシブル名称・表スクロールキーボード操作、500場面独立oracle（500レビュー・保留0、最終side_a、実測39/28/39ms、803,599B）、外部試行/送信・ページエラー0。時間は機器・入力に依存。[実測証跡 (ZIP: ContinuityBoardStudio/docs/evidence/browser-e2e-verified.json)・受入ゲート (ZIP: ContinuityBoardStudio/docs/CI-BROWSER-GATE.md)。
 
 再現:
 
@@ -59,7 +59,7 @@ http://127.0.0.1:8766/ を開きます。file:// 直開きではなくローカ�
 
     CONTINUITYBOARD_CHROMIUM=/path/to/chromium python3 tests/browser_e2e.py --out /tmp/continuityboard-browser
 
-[公式標準無料runner用CI](.github/workflows/browser-ci.yml)は公開repositoryのみ、ubuntu-24.04、contents:read、20分timeout、cache/artifactアップロード/有料runnerなし。公式Playwright1.62.0とChromium、開発ZIP完全SHA・manifest・root/同梱workflow一致をチェックし実行します。
+[公式標準無料runner用CI](.github/workflows/browser-ci.yml)は公開repositoryのみ、ubuntu-24.04、contents:read、20分timeout、cache/artifactアップロード/有料runnerなし。公式Playwright1.62.0とChromium、正式ZIP完全SHA・manifest・root/同梱workflow一致をチェックし実行します。
 
 ## 対応範囲と限界
 
